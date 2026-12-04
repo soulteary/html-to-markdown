@@ -1,6 +1,6 @@
 # Performance
 
-Use Go 1.27.3 or newer. The end-to-end benchmarks in
+Use Go 1.27.4 or newer. The end-to-end benchmarks in
 `performance_benchmark_test.go` cover small fragments, repeated article
 sections, dense Markdown punctuation with Unicode, links/images, many sibling
 nodes, wide trees with removable siblings, long Unicode text, deep trees, and
@@ -21,9 +21,9 @@ go test -run '^$' -bench BenchmarkConvert -benchmem -benchtime=1s -count=10
 ```
 
 Compare changes with the same Go version, hardware, inputs, and process settings.
-Use `GOTOOLCHAIN=go1.27.3` for both revisions when comparing this upgrade with
-an older revision. Copy the benchmark file to an older revision if it predates
-these benchmarks. Interleave before/after runs and inspect allocation counts as
+Use the same explicit `GOTOOLCHAIN` setting for both revisions. For
+comparisons against the current branch, use Go 1.27.4 or later. Copy the
+benchmark file to an older revision if it predates these benchmarks. Interleave before/after runs and inspect allocation counts as
 well as timings; scheduling, garbage collection, and thermal changes can affect
 short runs. Synthetic workload results are not a guarantee for arbitrary pages.
 

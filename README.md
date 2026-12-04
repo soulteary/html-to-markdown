@@ -10,7 +10,7 @@ configurable plugins, and custom element renderers.
 This is an independently maintained fork of
 [JohannesKaufmann/html-to-markdown](https://github.com/JohannesKaufmann/html-to-markdown).
 The module path is `github.com/soulteary/html-to-markdown/v2`.
-Go 1.27.3 or newer is required. The only direct external dependency is
+Go 1.27.4 or newer is required. The only direct external dependency is
 `golang.org/x/net`, used for HTML parsing.
 
 ## Install
