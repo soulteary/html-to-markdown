@@ -1,11 +1,11 @@
 # Go Report Card
 
-**Grade: A+** (99.7%)
+**Grade: A+** (100.0%)
 
 | Metric | Value |
 | ------ | ----- |
 | Files | 161 |
-| Issues | 4 |
+| Issues | 0 |
 
 ## Checks
 
@@ -14,22 +14,11 @@
 | gofmt | 100% |
 | go_vet | 100% |
 | ineffassign | 100% |
-| gocyclo | 97% |
+| gocyclo | 100% |
 | license | 100% |
 | misspell | 100% |
 
-## Issues
-
-### gocyclo
-
-- `plugin/commonmark/render_code.go`
-  - Line 115: cyclomatic complexity 23 for function getCodeWithoutTags
-- `docs/benchmarks/v2.0.1-upstream/comparison_test.go`
-  - Line 35: cyclomatic complexity 17 for function BenchmarkV201VsUpstream
-- `plugin/commonmark/code_tables.go`
-  - Line 22: cyclomatic complexity 32 for function unwrapCodeTables
-- `converter/input_markers.go`
-  - Line 18: cyclomatic complexity 25 for function protectInputMarkers
+No issues found. Nice work!
 
 ---
 
