@@ -69,7 +69,7 @@ func TestNewlineBufferCompatibility(t *testing.T) {
 		}
 	}
 	enumerate(nil, 5)
-	for _, input := range [][]byte{[]byte("中文 🌟\n  \n   \n  tail"), []byte("\n\u00a0\n\n\n"), bytes.Repeat([]byte(" "), 4096), []byte{0xe4, 0xb8, ' ', '\n', 0xad, 0xff}} {
+	for _, input := range [][]byte{[]byte("中文 🌟\n  \n   \n  tail"), []byte("\n\u00a0\n\n\n"), bytes.Repeat([]byte(" "), 4096), {0xe4, 0xb8, ' ', '\n', 0xad, 0xff}} {
 		checkNewlineBuffer(t, input)
 	}
 }

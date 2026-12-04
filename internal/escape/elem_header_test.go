@@ -89,7 +89,7 @@ func TestIsAtxHeader(t *testing.T) {
 		t.Run(run.name, func(t *testing.T) {
 
 			var actual []int
-			for index, _ := range run.chars {
+			for index := range run.chars {
 				b := []byte(string(run.chars))
 				output := IsAtxHeader(b, index)
 
@@ -142,7 +142,7 @@ func TestIsSetextHeader(t *testing.T) {
 		t.Run(run.name, func(t *testing.T) {
 
 			var actual []int
-			for index, _ := range run.chars {
+			for index := range run.chars {
 				b := []byte(string(run.chars))
 				output := IsSetextHeader(b, index)
 
