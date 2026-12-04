@@ -113,55 +113,50 @@ func getCodeLanguage(n *html.Node) string {
 	return ""
 }
 func getCodeWithoutTags(startNode *html.Node) ([]byte, string) {
-	var buf bytes.Buffer
-	var infoString string
+	var code codeText
+	code.render(startNode)
+	return code.buf.Bytes(), code.language
+}
 
-	var f func(*html.Node)
-	f = func(n *html.Node) {
-		if n.Type == html.ElementNode && (n.Data == "code" || n.Data == "pre") {
+type codeText struct {
+	buf      bytes.Buffer
+	language string
+}
 
-			// TODO: what if multiple elements have an info string?
-			if infoString == "" {
-				infoString = getCodeLanguage(n)
+func (c *codeText) render(node *html.Node) {
+	switch node.Type {
+	case html.TextNode:
+		c.buf.WriteString(node.Data)
+		return
+	case html.ElementNode:
+		switch node.Data {
+		case "code", "pre":
+			if c.language == "" {
+				c.language = getCodeLanguage(node)
 			}
-		}
-
-		// - - - //
-
-		if n.Type == html.ElementNode && (n.Data == "style" || n.Data == "script" || n.Data == "textarea") {
+		case "style", "script", "textarea":
 			return
-		}
-		if n.Type == html.ElementNode && (n.Data == "br" || n.Data == "div") {
-			buf.WriteString("\n")
-		}
-
-		if n.Type == html.TextNode {
-			// if strings.TrimSpace(n.Data) == "" && strings.Contains(n.Data, "\n") {
-			// 	buf.WriteString("\n")
-			// }
-			buf.WriteString(n.Data)
-			return
-		}
-
-		var previousCode bool
-		var previousEmpty bool
-		for child := n.FirstChild; child != nil; child = child.NextSibling {
-			isCodeLine := n.Data == "pre" && child.Type == html.ElementNode && child.Data == "code"
-			if isCodeLine && previousCode && (previousEmpty || !bytes.HasSuffix(buf.Bytes(), []byte("\n"))) {
-				buf.WriteByte('\n')
-			}
-			before := buf.Len()
-			f(child)
-			if isCodeLine {
-				previousEmpty = before == buf.Len()
-				previousCode = true
-			} else if child.Type != html.TextNode || strings.TrimSpace(child.Data) != "" {
-				previousCode = false
-			}
+		case "br", "div":
+			c.buf.WriteByte('\n')
 		}
 	}
+	c.renderChildren(node)
+}
 
-	f(startNode)
-
-	return buf.Bytes(), infoString
+func (c *codeText) renderChildren(node *html.Node) {
+	var previousCode, previousEmpty bool
+	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		isCodeLine := node.Data == "pre" && child.Type == html.ElementNode && child.Data == "code"
+		if isCodeLine && previousCode && (previousEmpty || !bytes.HasSuffix(c.buf.Bytes(), []byte("\n"))) {
+			c.buf.WriteByte('\n')
+		}
+		before := c.buf.Len()
+		c.render(child)
+		if isCodeLine {
+			previousEmpty = before == c.buf.Len()
+			previousCode = true
+		} else if child.Type != html.TextNode || strings.TrimSpace(child.Data) != "" {
+			previousCode = false
+		}
+	}
 }
