@@ -28,8 +28,10 @@ with `go run ./examples/<name>` before updating its documented output.
 
 ## Generated quality reports
 
-The Go workflow preserves the six Go/OS build, vet, and race-test checks and
-runs coverage reporting and Go Report Card on Ubuntu. Download the
+The Go workflow builds, vets, and runs race tests on Linux, macOS, and Windows
+with the Go version in `go.mod`. It also tests stable Go when it resolves to a
+different version. The Linux race test generates the coverage report, and the
+same job runs Go Report Card. Download the
 `go-quality-reports` artifact from a workflow run to inspect the Markdown/JSON
 reports and raw test results. Coverage includes examples and internal helpers. CI enforces 100% statement
 coverage for the full module and every package, using the default per-package
