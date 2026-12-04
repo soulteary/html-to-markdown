@@ -1,34 +1,29 @@
 # Go Report Card
 
-**Grade: A+** (99.1%)
+**Grade: A+** (99.6%)
 
 | Metric | Value |
 | ------ | ----- |
 | Files | 161 |
-| Issues | 13 |
+| Issues | 7 |
 
 ## Checks
 
 | Check | Score |
 | ----- | ----- |
-| gofmt | 98% |
+| gofmt | 100% |
 | go_vet | 100% |
 | ineffassign | 100% |
 | gocyclo | 96% |
 | license | 100% |
-| misspell | 96% |
+| misspell | 99% |
 
 ## Issues
 
-### gofmt
-
-- `internal/escape/elem_header_test.go`
-  - Line 1: file is not gofmt-ed with -s
-- `internal/textutils/buffer_regression_test.go`
-  - Line 1: file is not gofmt-ed with -s
-
 ### gocyclo
 
+- `docs/benchmarks/v2.0.1-upstream/comparison_test.go`
+  - Line 35: cyclomatic complexity 17 for function BenchmarkV201VsUpstream
 - `plugin/commonmark/code_tables.go`
   - Line 22: cyclomatic complexity 32 for function unwrapCodeTables
 - `converter/input_markers.go`
@@ -39,60 +34,54 @@
   - Line 106: cyclomatic complexity 22 for function Collapse
 - `collapse/whitespace.go`
   - Line 12: cyclomatic complexity 21 for function replaceAnyWhitespaceWithSpace
-- `docs/benchmarks/v2.0.1-upstream/comparison_test.go`
-  - Line 35: cyclomatic complexity 17 for function BenchmarkV201VsUpstream
 
 ### misspell
 
-- `plugin/commonmark/validation.go`
-  - Line 24: "overriden" is a misspelling of "overridden"
 - `.github/goreportcard-report.md`
-  - Line 48: "seperates" is a misspelling of "separates"
-  - Line 49: "continously" is a misspelling of "continuously"
-  - Line 50: "seperated" is a misspelling of "separated"
-  - Line 51: "overriden" is a misspelling of "overridden"
+  - Line 48: "overriden" is a misspelling of "overridden"
+  - Line 50: "seperates" is a misspelling of "separates"
+  - Line 51: "continously" is a misspelling of "continuously"
   - Line 52: "seperated" is a misspelling of "separated"
   - Line 53: "overriden" is a misspelling of "overridden"
-  - Line 54: "continously" is a misspelling of "continuously"
-  - Line 55: "seperated" is a misspelling of "separated"
-  - Line 56: "overriden" is a misspelling of "overridden"
-  - Line 57: "seperates" is a misspelling of "separates"
-  - Line 58: "continously" is a misspelling of "continuously"
-  - Line 59: "seperated" is a misspelling of "separated"
-  - Line 60: "overriden" is a misspelling of "overridden"
-  - Line 61: "seperates" is a misspelling of "separates"
-  - Line 62: "continously" is a misspelling of "continuously"
-  - Line 63: "seperated" is a misspelling of "separated"
-  - Line 64: "overriden" is a misspelling of "overridden"
-  - Line 65: "continously" is a misspelling of "continuously"
-  - Line 66: "seperates" is a misspelling of "separates"
-  - Line 67: "seperated" is a misspelling of "separated"
-  - Line 68: "overriden" is a misspelling of "overridden"
-  - Line 69: "seperates" is a misspelling of "separates"
-  - Line 70: "continously" is a misspelling of "continuously"
-  - Line 71: "seperated" is a misspelling of "separated"
-  - Line 72: "overriden" is a misspelling of "overridden"
-  - Line 73: "seperates" is a misspelling of "separates"
-  - Line 74: "continously" is a misspelling of "continuously"
-  - Line 75: "overriden" is a misspelling of "overridden"
-  - Line 76: "seperated" is a misspelling of "separated"
-  - Line 77: "seperates" is a misspelling of "separates"
-  - Line 78: "continously" is a misspelling of "continuously"
-  - Line 79: "seperated" is a misspelling of "separated"
-  - Line 80: "overriden" is a misspelling of "overridden"
-  - Line 81: "seperates" is a misspelling of "separates"
-  - Line 82: "seperates" is a misspelling of "separates"
-  - Line 83: "continously" is a misspelling of "continuously"
-  - Line 85: "continously" is a misspelling of "continuously"
-  - Line 87: "seperates" is a misspelling of "separates"
-  - Line 89: "seperated" is a misspelling of "separated"
-  - Line 91: "overriden" is a misspelling of "overridden"
-- `internal/domutils/list_end_comment.go`
+  - Line 54: "seperated" is a misspelling of "separated"
+  - Line 55: "overriden" is a misspelling of "overridden"
+  - Line 56: "continously" is a misspelling of "continuously"
+  - Line 57: "seperated" is a misspelling of "separated"
+  - Line 58: "overriden" is a misspelling of "overridden"
   - Line 59: "seperates" is a misspelling of "separates"
-- `internal/domutils/neighbors.go`
-  - Line 30: "continously" is a misspelling of "continuously"
-- `plugin/commonmark/render_image.go`
-  - Line 62: "seperated" is a misspelling of "separated"
+  - Line 60: "continously" is a misspelling of "continuously"
+  - Line 61: "seperated" is a misspelling of "separated"
+  - Line 62: "overriden" is a misspelling of "overridden"
+  - Line 63: "seperates" is a misspelling of "separates"
+  - Line 64: "continously" is a misspelling of "continuously"
+  - Line 65: "seperated" is a misspelling of "separated"
+  - Line 66: "overriden" is a misspelling of "overridden"
+  - Line 67: "continously" is a misspelling of "continuously"
+  - Line 68: "seperates" is a misspelling of "separates"
+  - Line 69: "seperated" is a misspelling of "separated"
+  - Line 70: "overriden" is a misspelling of "overridden"
+  - Line 71: "seperates" is a misspelling of "separates"
+  - Line 72: "continously" is a misspelling of "continuously"
+  - Line 73: "seperated" is a misspelling of "separated"
+  - Line 74: "overriden" is a misspelling of "overridden"
+  - Line 75: "seperates" is a misspelling of "separates"
+  - Line 76: "continously" is a misspelling of "continuously"
+  - Line 77: "overriden" is a misspelling of "overridden"
+  - Line 78: "seperated" is a misspelling of "separated"
+  - Line 79: "seperates" is a misspelling of "separates"
+  - Line 80: "continously" is a misspelling of "continuously"
+  - Line 81: "seperated" is a misspelling of "separated"
+  - Line 82: "overriden" is a misspelling of "overridden"
+  - Line 83: "seperates" is a misspelling of "separates"
+  - Line 84: "seperates" is a misspelling of "separates"
+  - Line 85: "continously" is a misspelling of "continuously"
+  - Line 86: "continously" is a misspelling of "continuously"
+  - Line 87: "seperates" is a misspelling of "separates"
+  - Line 88: "seperated" is a misspelling of "separated"
+  - Line 89: "overriden" is a misspelling of "overridden"
+  - Line 91: "seperates" is a misspelling of "separates"
+  - Line 93: "continously" is a misspelling of "continuously"
+  - Line 95: "seperated" is a misspelling of "separated"
 
 ---
 
