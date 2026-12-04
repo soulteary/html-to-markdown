@@ -143,7 +143,8 @@ Golden fixtures and regression cases cover the converter and plugins. Fixtures
 are compared byte-for-byte; updates are explicit and should be reviewed.
 [Contributing](CONTRIBUTING.md) documents tests, fixture updates, and repository
 layout. CI builds and tests the library and examples on Linux, macOS, and Windows
-with the minimum supported Go version and the current stable version.
+with the Go version in `go.mod` and the current stable version. Each platform
+runs the checks once when both resolve to the same version.
 
 For batch conversions, reuse a configured `converter.Converter` rather than
 calling the root convenience functions for every document. See
@@ -172,8 +173,8 @@ Every run uploads these files as the `go-quality-reports` workflow artifact,
 including available diagnostics when a check fails. The badges above link to
 the latest committed reports. Pull request checks have read-only access. On
 successful pushes or manual runs on `main`, a separate publishing job updates
-the five stable report files only after all six platform checks and the report
-job pass, and only if `main` still points to the tested revision. Raw results
+the five stable report files only after the platform checks and report generation
+pass, and only if `main` still points to the tested revision. Raw results
 stay in workflow artifacts. Report commits use `[skip ci]` to avoid a loop.
 
 To inspect coverage locally:
