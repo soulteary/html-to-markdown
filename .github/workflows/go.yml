@@ -53,6 +53,8 @@ jobs:
           coverage_threshold: '100'
           package_threshold: '100'
           commit: 'false'
+      - name: Remove the previous generated Go Report
+        run: rm -f -- .github/goreportcard-report.md
       - name: Go Report Card
         uses: soulteary/goreportcard-action@9744d0297ca0116cd4ef83e4ff6f3ba42a65a24d # v1.1.7
         with:

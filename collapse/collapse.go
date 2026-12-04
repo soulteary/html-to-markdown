@@ -119,12 +119,7 @@ func Collapse(element *html.Node, domFuncs *DomFuncs) {
 
 	for node != element {
 		if node.Type == html.TextNode /* node.nodeType == 4 */ { // Node.TEXT_NODE or Node.CDATA_SECTION_NODE
-			var text = replaceAnyWhitespaceWithSpace(node.Data)
-
-			if (prevText == nil || strings.HasSuffix(prevText.Data, " ")) &&
-				!keepLeadingWs && text != "" && text[0] == ' ' {
-				text = text[1:]
-			}
+			text := collapseText(node.Data, prevText, keepLeadingWs)
 
 			// `text` might be empty at this point.
 			if text == "" {
@@ -136,21 +131,7 @@ func Collapse(element *html.Node, domFuncs *DomFuncs) {
 
 			prevText = node
 		} else if node.Type == html.ElementNode { // Node.ELEMENT_NODE
-			if domFuncs.IsBlockNode(node) || domutils.NodeName(node) == "br" {
-				if prevText != nil {
-					prevText.Data = strings.TrimSuffix(prevText.Data, " ")
-				}
-
-				prevText = nil
-				keepLeadingWs = false
-			} else if domFuncs.IsVoidNode(node) || domFuncs.IsPreformattedNode(node) || domutils.NodeName(node) == "code" {
-				// Avoid trimming space around non-block, non-BR void elements and inline PRE.
-				prevText = nil
-				keepLeadingWs = true
-			} else if prevText != nil {
-				// Drop protection if set previously.
-				keepLeadingWs = false
-			}
+			prevText, keepLeadingWs = collapseElement(node, prevText, keepLeadingWs, domFuncs)
 		} else if node.Type == html.CommentNode {
 			// TODO: Is this enough to keep the comments? Does this cause other problems?
 		} else {
@@ -171,4 +152,30 @@ func Collapse(element *html.Node, domFuncs *DomFuncs) {
 			removeNode(prevText)
 		}
 	}
+}
+
+func collapseText(raw string, previous *html.Node, keepLeadingSpace bool) string {
+	text := replaceAnyWhitespaceWithSpace(raw)
+	if (previous == nil || strings.HasSuffix(previous.Data, " ")) &&
+		!keepLeadingSpace && text != "" && text[0] == ' ' {
+		return text[1:]
+	}
+	return text
+}
+
+func collapseElement(node, previous *html.Node, keepLeadingSpace bool, domFuncs *DomFuncs) (*html.Node, bool) {
+	if domFuncs.IsBlockNode(node) || domutils.NodeName(node) == "br" {
+		if previous != nil {
+			previous.Data = strings.TrimSuffix(previous.Data, " ")
+		}
+		return nil, false
+	}
+	if domFuncs.IsVoidNode(node) || domFuncs.IsPreformattedNode(node) || domutils.NodeName(node) == "code" {
+		// Keep spaces around inline void, preformatted, and code elements.
+		return nil, true
+	}
+	if previous != nil {
+		return previous, false
+	}
+	return nil, keepLeadingSpace
 }
