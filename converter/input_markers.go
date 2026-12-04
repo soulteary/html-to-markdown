@@ -16,6 +16,51 @@ var encodedBytes = regexp.MustCompile(`(?:%[0-9a-fA-F]{2})+`)
 // Tokens are chosen per document, so input containing private-use characters
 // cannot collide with them. Restoration runs only after every post-renderer.
 func protectInputMarkers(doc *html.Node, domain string) (func([]byte) []byte, func()) {
+	nodes, found := findInputMarkers(doc)
+	if !found {
+		return func(result []byte) []byte { return result }, func() {}
+	}
+	bell := string(marker.MarkerEscaping)
+	newline := string(marker.MarkerCodeBlockNewline)
+	bellToken, newlineToken := inputMarkerTokens(nodes, domain)
+	protect := strings.NewReplacer(bell, bellToken, newline, newlineToken)
+	restore := strings.NewReplacer(bellToken, bell, newlineToken, newline)
+	for _, n := range nodes {
+		replaceInputMarkers(n, protect)
+	}
+	cleanup := func() {
+		// Pre-renderers may move text or create new nodes. Restore both retained
+		// original nodes and the current tree, without undoing normal DOM changes.
+		for _, n := range nodes {
+			replaceInputMarkers(n, restore)
+		}
+		restoreInputMarkerTree(doc, restore)
+	}
+	return func(result []byte) []byte {
+		if result == nil {
+			return nil
+		}
+		return []byte(restore.Replace(string(result)))
+	}, cleanup
+}
+
+func replaceInputMarkers(node *html.Node, replace *strings.Replacer) {
+	if node.Type == html.TextNode {
+		node.Data = replace.Replace(node.Data)
+	}
+	for i := range node.Attr {
+		node.Attr[i].Val = replace.Replace(node.Attr[i].Val)
+	}
+}
+
+func restoreInputMarkerTree(node *html.Node, replace *strings.Replacer) {
+	replaceInputMarkers(node, replace)
+	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		restoreInputMarkerTree(child, replace)
+	}
+}
+
+func findInputMarkers(doc *html.Node) ([]*html.Node, bool) {
 	var nodes []*html.Node
 	bell := string(marker.MarkerEscaping)
 	newline := string(marker.MarkerCodeBlockNewline)
@@ -35,10 +80,10 @@ func protectInputMarkers(doc *html.Node, domain string) (func([]byte) []byte, fu
 		}
 	}
 	walk(doc)
-	if !found {
-		return func(result []byte) []byte { return result }, func() {}
-	}
+	return nodes, found
+}
 
+func inputMarkerTokens(nodes []*html.Node, domain string) (string, string) {
 	var content strings.Builder
 	// Relative URLs may introduce characters from the base during rendering.
 	// They must be excluded just like characters already present in the DOM.
@@ -92,46 +137,5 @@ func protectInputMarkers(doc *html.Node, domain string) (func([]byte) []byte, fu
 		}
 		return strings.Repeat(string(prefix), utf8.RuneCountInString(input)+1) + string(0xe000+candidate-0x10fffd)
 	}
-	bellToken, newlineToken := nextToken(), nextToken()
-	protect := strings.NewReplacer(bell, bellToken, newline, newlineToken)
-	restore := strings.NewReplacer(bellToken, bell, newlineToken, newline)
-	for _, n := range nodes {
-		if n.Type == html.TextNode {
-			n.Data = protect.Replace(n.Data)
-		}
-		for i := range n.Attr {
-			n.Attr[i].Val = protect.Replace(n.Attr[i].Val)
-		}
-	}
-	cleanup := func() {
-		// Pre-renderers may move text or create new nodes. Restore both retained
-		// original nodes and the current tree, without undoing normal DOM changes.
-		for _, n := range nodes {
-			if n.Type == html.TextNode {
-				n.Data = restore.Replace(n.Data)
-			}
-			for i := range n.Attr {
-				n.Attr[i].Val = restore.Replace(n.Attr[i].Val)
-			}
-		}
-		var restoreTree func(*html.Node)
-		restoreTree = func(n *html.Node) {
-			if n.Type == html.TextNode {
-				n.Data = restore.Replace(n.Data)
-			}
-			for i := range n.Attr {
-				n.Attr[i].Val = restore.Replace(n.Attr[i].Val)
-			}
-			for c := n.FirstChild; c != nil; c = c.NextSibling {
-				restoreTree(c)
-			}
-		}
-		restoreTree(doc)
-	}
-	return func(result []byte) []byte {
-		if result == nil {
-			return nil
-		}
-		return []byte(restore.Replace(string(result)))
-	}, cleanup
+	return nextToken(), nextToken()
 }

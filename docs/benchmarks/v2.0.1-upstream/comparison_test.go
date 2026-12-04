@@ -69,30 +69,7 @@ func BenchmarkV201VsUpstream(b *testing.B) {
 							}
 							for _, name := range names {
 								b.Run(name, func(b *testing.B) {
-									var run func(string) (string, error)
-									if name == "Upstream" {
-										c := upstreamConverter(tc.tables)
-										run = func(s string) (string, error) {
-											if reuse {
-												return c.ConvertString(s)
-											}
-											if tc.tables {
-												return upstreamConverter(true).ConvertString(s)
-											}
-											return upstream.ConvertString(s)
-										}
-									} else {
-										c := forkConverter(tc.tables)
-										run = func(s string) (string, error) {
-											if reuse {
-												return c.ConvertString(s)
-											}
-											if tc.tables {
-												return forkConverter(true).ConvertString(s)
-											}
-											return fork.ConvertString(s)
-										}
-									}
+									run := benchmarkConverter(name, tc.tables, reuse)
 									b.ReportAllocs()
 									b.SetBytes(int64(len(tc.input)))
 									b.ResetTimer()
@@ -110,5 +87,30 @@ func BenchmarkV201VsUpstream(b *testing.B) {
 				})
 			}
 		})
+	}
+}
+
+func benchmarkConverter(name string, tables, reuse bool) func(string) (string, error) {
+	if name == "Upstream" {
+		c := upstreamConverter(tables)
+		return func(input string) (string, error) {
+			if reuse {
+				return c.ConvertString(input)
+			}
+			if tables {
+				return upstreamConverter(true).ConvertString(input)
+			}
+			return upstream.ConvertString(input)
+		}
+	}
+	c := forkConverter(tables)
+	return func(input string) (string, error) {
+		if reuse {
+			return c.ConvertString(input)
+		}
+		if tables {
+			return forkConverter(true).ConvertString(input)
+		}
+		return fork.ConvertString(input)
 	}
 }

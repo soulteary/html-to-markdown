@@ -19,80 +19,105 @@ func hasClass(n *html.Node, class string) bool {
 
 // unwrapCodeTables recognizes the two-column gutter/code layout used by
 // syntax highlighters. Ordinary data tables, even those with code, are retained.
-func unwrapCodeTables(doc *html.Node) {
-	var visit func(*html.Node)
-	visit = func(n *html.Node) {
-		for child := n.FirstChild; child != nil; {
-			next := child.NextSibling
-			visit(child)
-			child = next
-		}
-		if n.Type != html.ElementNode || n.Data != "table" || n.Parent == nil {
-			return
-		}
-		rows := domutils.FindAllNodes(n, func(c *html.Node) bool { return domutils.NodeName(c) == "tr" })
-		if len(rows) != 1 {
-			return
-		}
-		var cells []*html.Node
-		for c := rows[0].FirstChild; c != nil; c = c.NextSibling {
-			if c.Type == html.ElementNode {
-				if c.Data != "td" {
-					return
-				}
-				cells = append(cells, c)
-			}
-		}
-		if len(cells) != 2 || !hasClass(cells[0], "gutter") || !hasClass(cells[1], "code") {
-			return
-		}
-		// Do not discard captions, extra text, or nested tables with a similar layout.
-		for _, container := range []*html.Node{n, rows[0].Parent, rows[0], cells[0], cells[1]} {
-			for c := container.FirstChild; c != nil; c = c.NextSibling {
-				if c.Type == html.TextNode && strings.TrimSpace(c.Data) != "" {
-					return
-				}
-				if c.Type == html.ElementNode {
-					switch container {
-					case n:
-						if c.Data != "tbody" && c.Data != "tr" {
-							return
-						}
-					case rows[0].Parent:
-						if c != rows[0] {
-							return
-						}
-					case cells[0], cells[1]:
-						if c.Data != "pre" {
-							return
-						}
-					}
-				}
-			}
-		}
-		gutter := domutils.FindAllNodes(cells[0], func(c *html.Node) bool { return domutils.NodeName(c) == "pre" })
-		code := domutils.FindAllNodes(cells[1], func(c *html.Node) bool { return domutils.NodeName(c) == "pre" })
-		if len(gutter) != 1 || len(code) != 1 {
-			return
-		}
-		numbers, _ := getCodeWithoutTags(gutter[0])
-		lines := strings.Split(strings.TrimSpace(string(numbers)), "\n")
-		var previous int
-		for i, line := range lines {
-			value, err := strconv.Atoi(strings.TrimSpace(line))
-			if err != nil || value < 0 || (i > 0 && value != previous+1) {
-				return
-			}
-			previous = value
-		}
-		source, _ := getCodeWithoutTags(code[0])
-		if len(lines) != len(strings.Split(strings.TrimSuffix(string(source), "\n"), "\n")) {
-			return
-		}
-		pre := code[0]
-		pre.Parent.RemoveChild(pre)
-		n.Parent.InsertBefore(pre, n)
-		n.Parent.RemoveChild(n)
+func unwrapCodeTables(n *html.Node) {
+	for child := n.FirstChild; child != nil; {
+		next := child.NextSibling
+		unwrapCodeTables(child)
+		child = next
 	}
-	visit(doc)
+	if n.Type != html.ElementNode || n.Data != "table" || n.Parent == nil {
+		return
+	}
+	pre := codeBlockInTable(n)
+	if pre == nil {
+		return
+	}
+	pre.Parent.RemoveChild(pre)
+	n.Parent.InsertBefore(pre, n)
+	n.Parent.RemoveChild(n)
+}
+
+func codeBlockInTable(table *html.Node) *html.Node {
+	rows := elementsNamed(table, "tr")
+	if len(rows) != 1 {
+		return nil
+	}
+	row := rows[0]
+	cells := codeTableCells(row)
+	if len(cells) != 2 || !hasClass(cells[0], "gutter") || !hasClass(cells[1], "code") {
+		return nil
+	}
+	if !validCodeTableLayout(table, row, cells) {
+		return nil
+	}
+	gutter := elementsNamed(cells[0], "pre")
+	code := elementsNamed(cells[1], "pre")
+	if len(gutter) != 1 || len(code) != 1 {
+		return nil
+	}
+	numbers, _ := getCodeWithoutTags(gutter[0])
+	source, _ := getCodeWithoutTags(code[0])
+	if !matchesCodeLineNumbers(numbers, source) {
+		return nil
+	}
+	return code[0]
+}
+
+func elementsNamed(root *html.Node, name string) []*html.Node {
+	return domutils.FindAllNodes(root, func(n *html.Node) bool { return domutils.NodeName(n) == name })
+}
+
+func codeTableCells(row *html.Node) []*html.Node {
+	var cells []*html.Node
+	for n := row.FirstChild; n != nil; n = n.NextSibling {
+		if n.Type != html.ElementNode {
+			continue
+		}
+		if n.Data != "td" {
+			return nil
+		}
+		cells = append(cells, n)
+	}
+	return cells
+}
+
+// Reject captions, extra text, and nested tables that resemble code output.
+func validCodeTableLayout(table, row *html.Node, cells []*html.Node) bool {
+	for _, parent := range []*html.Node{table, row.Parent, row, cells[0], cells[1]} {
+		for child := parent.FirstChild; child != nil; child = child.NextSibling {
+			if child.Type == html.TextNode && strings.TrimSpace(child.Data) != "" {
+				return false
+			}
+			if child.Type == html.ElementNode && !allowedCodeTableElement(table, row, parent, child) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func allowedCodeTableElement(table, row, parent, child *html.Node) bool {
+	switch parent {
+	case table:
+		return child.Data == "tbody" || child.Data == "tr"
+	case row.Parent:
+		return child == row
+	case row:
+		return true // codeTableCells already validated the element children.
+	default:
+		return child.Data == "pre"
+	}
+}
+
+func matchesCodeLineNumbers(numbers, source []byte) bool {
+	lines := strings.Split(strings.TrimSpace(string(numbers)), "\n")
+	var previous int
+	for i, line := range lines {
+		value, err := strconv.Atoi(strings.TrimSpace(line))
+		if err != nil || value < 0 || (i > 0 && value != previous+1) {
+			return false
+		}
+		previous = value
+	}
+	return len(lines) == len(strings.Split(strings.TrimSuffix(string(source), "\n"), "\n"))
 }
