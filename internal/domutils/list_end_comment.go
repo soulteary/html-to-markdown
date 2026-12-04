@@ -56,7 +56,7 @@ func nextNameIsList(startNode *html.Node) bool {
 		// - - - - //
 
 		if name == "hr" {
-			// A divider already seperates two lists...
+			// A divider already separates two lists...
 			return false
 		}
 

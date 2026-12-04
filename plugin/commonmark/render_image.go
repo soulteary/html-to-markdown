@@ -59,7 +59,7 @@ func (c *commonmark) renderImage(ctx converter.Context, w converter.Writer, n *h
 	w.WriteRune('(')
 	w.WriteString(src)
 	if title != "" {
-		// The destination and title must be seperated by a space
+		// The destination and title must be separated by a space
 		w.WriteRune(' ')
 		w.Write(textutils.SurroundByQuotes([]byte(title)))
 	}

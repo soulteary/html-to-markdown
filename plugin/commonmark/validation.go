@@ -21,7 +21,7 @@ type ValidateConfigError struct {
 	Value string
 
 	// By default is "Key:Value" but can be
-	// overriden to e.g. "--key=value"
+	// overridden to e.g. "--key=value"
 	KeyWithValue string
 
 	patternDescription string

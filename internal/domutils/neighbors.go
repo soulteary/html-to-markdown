@@ -27,7 +27,7 @@ func initGetNeighbor(
 		}
 
 		for {
-			// Finally, continously go upwards until we find an element with a sibling
+			// Finally, continuously go upwards until we find an element with a sibling
 			node = node.Parent
 			if node == nil {
 				// We reached the top
